@@ -10,24 +10,84 @@
 
     body {
       min-height: 100vh;
-      background: #f5efe6;
+      background: #f6f0e8;
       color: #2c2623;
       font-family: 'Newsreader', Georgia, serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 28px 20px;
+      padding: 36px 18px;
+      overflow-x: hidden;
+      position: relative;
     }
 
+    /* Subtle drifting rose petals (sparse & slow for calm ambiance) */
+    .petals-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      background: #c78b8b;
+      opacity: 0.28;
+      border-radius: 65% 35% 65% 35%;
+      animation: drift linear infinite;
+    }
+
+    .petal:nth-child(1) { left: 8%;  width: 11px; height: 15px; animation-duration: 19s; animation-delay: 0s; }
+    .petal:nth-child(2) { left: 24%; width: 9px;  height: 13px; animation-duration: 24s; animation-delay: 4s;  background: #d2a19d; }
+    .petal:nth-child(3) { left: 43%; width: 12px; height: 16px; animation-duration: 21s; animation-delay: 9s; }
+    .petal:nth-child(4) { left: 66%; width: 10px; height: 14px; animation-duration: 26s; animation-delay: 2s;  background: #b87c7c; }
+    .petal:nth-child(5) { left: 81%; width: 11px; height: 15px; animation-duration: 22s; animation-delay: 7s; }
+    .petal:nth-child(6) { left: 92%; width: 8px;  height: 12px; animation-duration: 25s; animation-delay: 11s; background: #cfa09a; }
+
+    @keyframes drift {
+      0%   { transform: translateY(-20px) translateX(0) rotate(0deg); }
+      25%  { transform: translateY(25vh) translateX(18px) rotate(60deg); }
+      50%  { transform: translateY(52vh) translateX(-14px) rotate(130deg); }
+      75%  { transform: translateY(78vh) translateX(16px) rotate(210deg); }
+      100% { transform: translateY(108vh) translateX(-10px) rotate(290deg); }
+    }
+
+    /* Delicate corner botanical rose line art */
+    .corner-flora {
+      position: fixed;
+      width: 150px;
+      height: 150px;
+      pointer-events: none;
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    .corner-tl { top: -10px; left: -10px; }
+    .corner-br { bottom: -10px; right: -10px; transform: rotate(180deg); }
+
+    /* Stages with smooth fade + lift */
     .stage {
+      position: relative;
+      z-index: 1;
       width: 100%;
       display: none;
       flex-direction: column;
       align-items: center;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .stage.is-active {
       display: flex;
+    }
+
+    .stage.is-visible {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     /* Envelope */
@@ -35,11 +95,17 @@
       position: relative;
       width: 300px;
       height: 195px;
-      background: #e8dcc8;
+      background: #e9ddcb;
       border: 1px solid #d5c5ab;
       border-radius: 4px;
       cursor: pointer;
-      box-shadow: 0 18px 40px rgba(44, 38, 35, 0.14);
+      box-shadow: 0 20px 44px rgba(44, 38, 35, 0.14);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 50px rgba(44, 38, 35, 0.18);
     }
 
     .flap {
@@ -52,7 +118,7 @@
       border-right: 150px solid transparent;
       border-top: 110px solid #dfd0b8;
       transform-origin: top center;
-      transition: transform 0.6s ease;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
       z-index: 3;
     }
 
@@ -73,22 +139,26 @@
 
     .seal {
       position: absolute;
-      top: 90px;
+      top: 88px;
       left: 50%;
       transform: translateX(-50%);
-      width: 36px;
-      height: 36px;
-      background: #8c3b3b;
+      width: 38px;
+      height: 38px;
+      background: #8f3f43;
       border-radius: 50%;
       z-index: 4;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 3px 9px rgba(0, 0, 0, 0.22);
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
-    .envelope.open .seal { display: none; }
+    .envelope.open .seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.8);
+    }
 
     .hint {
       font-family: 'Caveat', cursive;
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       color: #6b5e55;
       margin-top: 18px;
     }
@@ -97,13 +167,13 @@
     .nav-row {
       display: flex;
       gap: 12px;
-      margin-top: 24px;
+      margin-top: 26px;
       flex-wrap: wrap;
       justify-content: center;
     }
 
     .btn {
-      padding: 11px 22px;
+      padding: 11px 24px;
       background: #2c2623;
       color: #fdfaf5;
       border: none;
@@ -111,47 +181,74 @@
       font-size: 0.98rem;
       cursor: pointer;
       border-radius: 3px;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #463b36;
+      transform: translateY(-1px);
     }
 
     .btn-subtle {
       background: transparent;
-      color: #6b5e55;
-      border: 1px solid #d5c5ab;
+      color: #5f524a;
+      border: 1px solid #cfc0aa;
     }
 
-    /* Letter */
-    #letter-stage { max-width: 600px; }
+    .btn-subtle:hover {
+      background: #ebe2d5;
+      color: #2c2623;
+    }
+
+    /* Page 1: Readable Letter */
+    #letter-stage { max-width: 820px; }
+
+    .letter-tip {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      color: #7c6d63;
+      margin-bottom: 12px;
+    }
 
     .letter-frame {
       background: #fff;
-      padding: 10px;
+      padding: 12px;
       border: 1px solid #e2d7c5;
-      box-shadow: 0 18px 45px rgba(44, 38, 35, 0.12);
+      box-shadow: 0 18px 46px rgba(44, 38, 35, 0.12);
       width: 100%;
+      overflow: auto;
     }
 
     .letter-frame img {
       display: block;
       width: 100%;
-      max-height: 75vh;
-      object-fit: contain;
+      height: auto;
+      cursor: zoom-in;
+      filter: contrast(1.06) brightness(1.03);
+      transition: width 0.35s ease;
     }
 
-    /* Photocards */
+    .letter-frame img.zoomed {
+      width: 165%;
+      max-width: none;
+      cursor: zoom-out;
+    }
+
+    /* Page 2: Photocards */
     #photos-stage { max-width: 780px; }
 
     .photos-title {
       font-family: 'Caveat', cursive;
-      font-size: 1.9rem;
+      font-size: 2rem;
       color: #4b4039;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       text-align: center;
     }
 
     .photocard-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 22px;
+      gap: 24px;
       width: 100%;
     }
 
@@ -159,13 +256,20 @@
       background: #fffdf9;
       padding: 12px 12px 18px;
       border: 1px solid #e6dccb;
-      box-shadow: 0 10px 26px rgba(44, 38, 35, 0.09);
+      box-shadow: 0 12px 28px rgba(44, 38, 35, 0.09);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
     }
 
     .photocard:nth-child(1) { transform: rotate(-2deg); }
     .photocard:nth-child(2) { transform: rotate(1.5deg); }
     .photocard:nth-child(3) { transform: rotate(1.2deg); }
     .photocard:nth-child(4) { transform: rotate(-1.8deg); }
+
+    .photocard:hover {
+      transform: rotate(0deg) translateY(-4px) scale(1.02);
+      box-shadow: 0 18px 36px rgba(44, 38, 35, 0.14);
+      z-index: 2;
+    }
 
     .photocard img {
       width: 100%;
@@ -177,20 +281,22 @@
 
     .photocard p {
       font-family: 'Caveat', cursive;
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       color: #3a322d;
-      margin-top: 10px;
+      margin-top: 12px;
       text-align: center;
+      line-height: 1.3;
     }
 
-    /* Video */
-    #video-stage { max-width: 680px; text-align: center; }
+    /* Page 3: Video */
+    #video-stage { max-width: 700px; text-align: center; }
 
     video {
       width: 100%;
       max-height: 75vh;
       border-radius: 6px;
       background: #000;
+      box-shadow: 0 20px 46px rgba(44, 38, 35, 0.18);
     }
 
     .video-fallback {
@@ -202,20 +308,53 @@
 
     .after-note {
       font-family: 'Caveat', cursive;
-      font-size: 1.7rem;
-      margin-top: 14px;
+      font-size: 1.8rem;
+      margin-top: 16px;
       color: #5b4f47;
     }
 
     @media (max-width: 560px) {
-      .photocard-grid { grid-template-columns: 1fr; max-width: 310px; }
+      .photocard-grid { grid-template-columns: 1fr; max-width: 320px; }
+      .corner-flora { width: 110px; height: 110px; }
+      .letter-frame img.zoomed { width: 200%; }
     }
   </style>
 </head>
 <body>
 
+  <!-- Subtle falling petals -->
+  <div class="petals-layer" aria-hidden="true">
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+    <div class="petal"></div>
+  </div>
+
+  <!-- Minimal botanical rose line art (top-left & bottom-right corners) -->
+  <svg class="corner-flora corner-tl" viewBox="0 0 180 180" fill="none" stroke="#8a5a5a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 10 C 40 25, 65 45, 90 95" stroke="#6f7b68"/>
+    <path d="M40 30 C 20 35, 16 54, 36 58 C 46 48, 46 38, 40 30 Z" stroke="#6f7b68"/>
+    <path d="M62 54 C 78 42, 92 48, 86 64 C 74 68, 66 62, 62 54 Z" stroke="#6f7b68"/>
+    <!-- Delicate rose bud -->
+    <circle cx="94" cy="100" r="14"/>
+    <path d="M88 96 C 90 88, 100 90, 99 98 C 98 106, 86 108, 83 99"/>
+    <path d="M94 92 C 103 93, 106 103, 98 110"/>
+    <path d="M22 18 C 36 12, 54 16, 62 28" stroke="#6f7b68"/>
+  </svg>
+
+  <svg class="corner-flora corner-br" viewBox="0 0 180 180" fill="none" stroke="#8a5a5a" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 10 C 40 25, 65 45, 90 95" stroke="#6f7b68"/>
+    <path d="M40 30 C 20 35, 16 54, 36 58 C 46 48, 46 38, 40 30 Z" stroke="#6f7b68"/>
+    <path d="M62 54 C 78 42, 92 48, 86 64 C 74 68, 66 62, 62 54 Z" stroke="#6f7b68"/>
+    <circle cx="94" cy="100" r="14"/>
+    <path d="M88 96 C 90 88, 100 90, 99 98 C 98 106, 86 108, 83 99"/>
+    <path d="M94 92 C 103 93, 106 103, 98 110"/>
+  </svg>
+
   <!-- Stage 0: Envelope -->
-  <div id="envelope-stage" class="stage is-active">
+  <div id="envelope-stage" class="stage is-active is-visible">
     <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open envelope">
       <div class="flap"></div>
       <div class="pocket"></div>
@@ -224,35 +363,36 @@
     <p class="hint">tap to open</p>
   </div>
 
-  <!-- Page 1: Letter JPG -->
+  <!-- Page 1: Readable Letter JPG -->
   <div id="letter-stage" class="stage">
+    <p class="letter-tip">tap the letter to zoom in</p>
     <div class="letter-frame">
-      <img src="letter.JPG" alt="My letter for you" />
+      <img src="letter.JPG" id="letter-img" alt="My letter for you" />
     </div>
     <div class="nav-row">
       <button class="btn" id="to-photos-btn" type="button">Next →</button>
     </div>
   </div>
 
-  <!-- Page 2: Photocards -->
+  <!-- Page 2: Photocards (EDIT THE 4 LINES BELOW) -->
   <div id="photos-stage" class="stage">
     <p class="photos-title">a few of my favorite photos of you</p>
     <div class="photocard-grid">
       <div class="photocard">
         <img src="photo1.JPG" alt="Photo 1" />
-        <p>[Your short line]</p>
+        <p>Write line 1 here</p>
       </div>
       <div class="photocard">
         <img src="photo2.JPG" alt="Photo 2" />
-        <p>[Your short line]</p>
+        <p>Write line 2 here</p>
       </div>
       <div class="photocard">
         <img src="photo3.JPG" alt="Photo 3" />
-        <p>[Your short line]</p>
+        <p>Write line 3 here</p>
       </div>
       <div class="photocard">
         <img src="photo4.JPG" alt="Photo 4" />
-        <p>[Your short line]</p>
+        <p>Write line 4 here</p>
       </div>
     </div>
     <div class="nav-row">
@@ -281,20 +421,34 @@
   <script>
     const stages = Array.from(document.querySelectorAll('.stage'));
     const envelope = document.getElementById('envelope');
+    const letterImg = document.getElementById('letter-img');
     const video = document.getElementById('proposal-video');
     const fallback = document.getElementById('video-fallback');
 
     function showStage(id) {
-      stages.forEach(s => s.classList.remove('is-active'));
+      const current = stages.find(s => s.classList.contains('is-active'));
       const target = document.getElementById(id);
-      if (target) target.classList.add('is-active');
+      if (!target || current === target) return;
+
       if (id !== 'video-stage' && !video.paused) video.pause();
-      window.scrollTo(0, 0);
+      if (letterImg) letterImg.classList.remove('zoomed');
+
+      if (current) {
+        current.classList.remove('is-visible');
+        setTimeout(() => {
+          current.classList.remove('is-active');
+          target.classList.add('is-active');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          requestAnimationFrame(() => target.classList.add('is-visible'));
+        }, 420);
+      } else {
+        target.classList.add('is-active', 'is-visible');
+      }
     }
 
     function openEnvelope() {
       envelope.classList.add('open');
-      setTimeout(() => showStage('letter-stage'), 650);
+      setTimeout(() => showStage('letter-stage'), 700);
     }
 
     envelope.addEventListener('click', openEnvelope);
@@ -303,6 +457,10 @@
         e.preventDefault();
         openEnvelope();
       }
+    });
+
+    letterImg.addEventListener('click', () => {
+      letterImg.classList.toggle('zoomed');
     });
 
     document.getElementById('to-photos-btn').addEventListener('click', () => showStage('photos-stage'));
