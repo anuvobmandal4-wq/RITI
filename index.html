@@ -323,6 +323,11 @@
       display: none;
     }
 
+    .video-fallback a {
+      color: #8f3f43;
+      text-decoration: underline;
+    }
+
     .after-note {
       font-family: 'Caveat', cursive;
       font-size: 1.9rem;
@@ -449,12 +454,12 @@
   <!-- Page 3: Video -->
   <div id="video-stage" class="stage">
     <video id="proposal-video" controls playsinline preload="metadata">
+      <source src="proposal.mp4" type="video/mp4" />
       <source src="proposal.MOV" type="video/quicktime" />
       Your browser does not support video playback.
     </video>
     <p class="video-fallback" id="video-fallback">
-      If the video won't play in this browser, open it directly:
-      <a href="proposal.MOV">proposal.MOV</a>
+      <a id="direct-video-link" href="proposal.mp4">open the video directly</a>
     </p>
 
     <p class="after-note">Call me when u are done</p>
@@ -476,6 +481,7 @@
     const letterImg = document.getElementById('letter-img');
     const video = document.getElementById('proposal-video');
     const fallback = document.getElementById('video-fallback');
+    const directVideoLink = document.getElementById('direct-video-link');
     const yesBtn = document.getElementById('yes-btn');
     const numberReveal = document.getElementById('number-reveal');
 
@@ -545,6 +551,20 @@
     document.getElementById('back-to-letter-btn').addEventListener('click', () => showStage('letter-stage'));
     document.getElementById('to-video-btn').addEventListener('click', () => showStage('video-stage'));
     document.getElementById('back-to-photos-btn').addEventListener('click', () => showStage('photos-stage'));
+
+    async function syncDirectVideoLink() {
+      for (const candidate of ['proposal.mp4', 'proposal.MOV']) {
+        try {
+          const res = await fetch(candidate, { method: 'HEAD' });
+          if (res.ok) {
+            directVideoLink.href = candidate;
+            return;
+          }
+        } catch (_) {}
+      }
+    }
+
+    syncDirectVideoLink();
 
     video.addEventListener('error', () => {
       fallback.style.display = 'block';
